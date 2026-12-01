@@ -6,9 +6,9 @@
 
 | 항목 | 내용 |
 |---|---|
-| 프로그램 | 하나금융그룹 × SK텔레콤 **Tech4Good 2026** 해커톤 (15조 · 7인 팀 · 2026.07 ~ 2026.08) |
-| 협업 · 담당 범위 | 기획 · 리서치(팀 협업) / **프론트엔드 · 백엔드 · 외부 API 5종 통합 · 병렬화/캐시/계약 보강 (코드 커밋 91%)** |
-| 핵심 기술 | Python 3.12 · FastAPI · HTTPX · React 19 · TypeScript · Kakao Maps · TMAP · 서울 공공데이터 |
+| 성과 | 하나금융그룹 × SK텔레콤 **Tech4Good 2026** 해커톤 (15조 · 7인 팀 · 2026.07 ~ 2026.08) |
+| 담당 | 기획 · 리서치(팀 협업) / **프론트엔드 · 백엔드 · 외부 API 5종 통합 · 병렬화/캐시/계약 보강 (코드 커밋 91%)** |
+| 기술 | Python 3.12 · FastAPI · HTTPX · React 19 · TypeScript · Kakao Maps · TMAP · 서울 공공데이터 |
 
 ## 왜 만들었나 & 사용자 흐름
 
@@ -18,7 +18,7 @@
   <tr>
     <td align="center" width="20%"><img src="docs/assets/screens/profile-mobile.png" alt="이동 프로필 보조기구 설정 화면" width="160" /><br/><sub><b>1. 이동 프로필</b><br/>유형 · 보조기구</sub></td>
     <td align="center" width="20%"><img src="docs/assets/screens/preferences-mobile.png" alt="접근성 선호 조건과 UNKNOWN 안내 화면" width="160" /><br/><sub><b>2. 접근성 조건</b><br/>UNKNOWN 안전 고지</sub></td>
-    <td align="center" width="20%"><img src="docs/assets/screens/demo-mobile.png" alt="일반 안내와 내 속도 ETA 비교 경로 화면" width="160" /><br/><sub><b>3. 개인화 경로</b><br/>일반 vs 내 속도 ETA</sub></td>
+    <td align="center" width="20%"><img src="docs/assets/screens/routes-mobile.png" alt="일반 안내 11분과 내 속도 18분 ETA 비교 경로 화면" width="160" /><br/><sub><b>3. 개인화 경로</b><br/>일반 vs 내 속도 ETA</sub></td>
     <td align="center" width="20%"><img src="docs/assets/screens/map-mobile.png" alt="카카오 지도 실시간 현위치 및 출발지 탐색 화면" width="160" /><br/><sub><b>4. 실시간 지도</b><br/>현위치 · 장소 탐색</sub></td>
     <td align="center" width="20%"><img src="docs/assets/screens/arrival-mobile.png" alt="도착 완료와 보행속도 정밀 보정 리포트 화면" width="160" /><br/><sub><b>5. 도착 · 학습</b><br/>보행속도 정밀 보정</sub></td>
   </tr>
