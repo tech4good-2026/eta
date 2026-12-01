@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 356" width="920" height="356" role="img">
+  <title>My ETA 전체 시스템 아키텍처</title>
+  <desc>모바일 지도 웹앱이 FastAPI 경로 · 접근성 엔진을 거쳐 TMAP · Kakao · 서울 공공데이터 3종을 병렬 조회하고 개인 보행속도를 보정하는 구조</desc>
+  <defs>
+    <pattern id="dots-eta-dark" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#21262d" />
+    </pattern>
+    <marker id="arr-acc-eta-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#60a5fa" />
+    </marker>
+    <marker id="arr-base-eta-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#6e7681" />
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="919" height="355" rx="18" fill="#0d1117" stroke="#30363d" />
+  <rect x="1" y="1" width="918" height="354" rx="17" fill="url(#dots-eta-dark)" />
+  <rect x="18" y="18" width="204" height="320" rx="14" fill="#161b22" fill-opacity="0.78" stroke="#30363d" stroke-dasharray="4 4" />
+  <text x="34" y="41" fill="#8b949e" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">CLIENT</text>
+  <rect x="274" y="18" width="236" height="320" rx="14" fill="#161b22" fill-opacity="0.78" stroke="#30363d" stroke-dasharray="4 4" />
+  <text x="290" y="41" fill="#8b949e" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">BACKEND ENGINE</text>
+  <rect x="562" y="18" width="340" height="320" rx="14" fill="#161b22" fill-opacity="0.78" stroke="#30363d" stroke-dasharray="4 4" />
+  <text x="578" y="41" fill="#8b949e" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXTERNAL APIs &amp; PROFILE</text>
+  <path d="M 206 176 L 290 176" fill="none" stroke="#60a5fa" stroke-width="2.2" marker-end="url(#arr-acc-eta-dark)" />
+  <rect x="225.0" y="150" width="46" height="20" rx="6" fill="#161b22" stroke="#30363d" />
+  <text x="248" y="163.5" text-anchor="middle" fill="#c9d1d9" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">REST</text>
+  <path d="M 494 148 C 534 148, 540 97, 580 97" fill="none" stroke="#6e7681" stroke-width="1.7" marker-end="url(#arr-base-eta-dark)" />
+  <path d="M 494 176 C 536 176, 544 189, 580 189" fill="none" stroke="#60a5fa" stroke-width="2.2" marker-end="url(#arr-acc-eta-dark)" />
+  <path d="M 494 204 C 534 204, 540 281, 580 281" fill="none" stroke="#6e7681" stroke-width="1.7" marker-end="url(#arr-base-eta-dark)" />
+  <rect x="34" y="118" width="172" height="116" rx="14" fill="#161b22" stroke="#8b949e" stroke-width="1.3" />
+  <text x="50" y="142" fill="#8b949e" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">React 19 · Vite</text>
+  <text x="50" y="165" fill="#f0f6fc" font-size="15" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">모바일 지도 웹앱</text>
+  <text x="50" y="187" fill="#b1bac4" font-size="12" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">Kakao Maps SDK</text>
+  <text x="50" y="206" fill="#b1bac4" font-size="12" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">일반 vs 내 속도 ETA</text>
+  <rect x="290" y="100" width="204" height="152" rx="14" fill="#0d2240" stroke="#3b82f6" stroke-width="1.8" />
+  <text x="306" y="124" fill="#60a5fa" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">FastAPI · HTTPX</text>
+  <text x="306" y="147" fill="#f0f6fc" font-size="15" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">경로 · 접근성 엔진</text>
+  <text x="306" y="169" fill="#b1bac4" font-size="12" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">· asyncio.gather 병렬화</text>
+  <text x="306" y="188" fill="#b1bac4" font-size="12" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">· Task 공유 + shield</text>
+  <text x="306" y="207" fill="#b1bac4" font-size="12" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">· 3초 초과 UNKNOWN</text>
+  <rect x="580" y="58" width="304" height="78" rx="14" fill="#161b22" stroke="#8b949e" stroke-width="1.3" />
+  <text x="596" y="82" fill="#8b949e" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Route &amp; Place</text>
+  <text x="868" y="82" text-anchor="end" fill="#60a5fa" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">후보 3경로</text>
+  <text x="596" y="105" fill="#f0f6fc" font-size="15" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">TMAP 경로 · Kakao 장소</text>
+  <rect x="580" y="150" width="304" height="78" rx="14" fill="#0d2240" stroke="#3b82f6" stroke-width="1.8" />
+  <text x="596" y="174" fill="#60a5fa" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">서울 공공데이터 3종</text>
+  <text x="868" y="174" text-anchor="end" fill="#60a5fa" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">60회 → 20회</text>
+  <text x="596" y="197" fill="#f0f6fc" font-size="15" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">버스 · 지하철 · 엘리베이터</text>
+  <rect x="580" y="242" width="304" height="78" rx="14" fill="#161b22" stroke="#8b949e" stroke-width="1.3" />
+  <text x="596" y="266" fill="#8b949e" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Privacy Boundary</text>
+  <text x="868" y="266" text-anchor="end" fill="#60a5fa" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">원본 GPS 미저장</text>
+  <text x="596" y="289" fill="#f0f6fc" font-size="15" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">개인 보행속도 프로필</text>
+</svg>
