@@ -1,9 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
-<title id="title">응답에 담을 수 있는 사실의 경계</title><desc id="desc">모드 선택 → 공급자 조회 → 사실 구분 → 응답·화면. 실 API 모드에서는 빠진 정보를 합성 값으로 채우지 않습니다. 실패한 조회는 정상 캐시로 남기지 않습니다.</desc>
-<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M 0 0 L 8 4 L 0 8" fill="none" stroke="#2563eb" stroke-width="1.5"/></marker></defs>
-<rect width="1200" height="440" fill="#ffffff"/>
-<g font-family="Pretendard, Noto Sans KR, Apple SD Gothic Neo, sans-serif" fill="#0f172a">
-<rect x="48" y="47" width="5" height="39" fill="#2563eb"/><text x="72" y="79" font-size="32" font-weight="700">응답에 담을 수 있는 사실의 경계</text>
-<rect x="48" y="160" width="228" height="136" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/><text x="72" y="213" font-size="27" font-weight="700">모드 선택</text><text x="72" y="254" font-size="19" fill="#475569">DEMO / LIVE</text><path d="M 286 228 H 330" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#arrow)"/><rect x="340" y="160" width="228" height="136" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/><text x="364" y="213" font-size="27" font-weight="700">공급자 조회</text><text x="364" y="254" font-size="19" fill="#475569">동일 조회 공유</text><path d="M 578 228 H 622" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#arrow)"/><rect x="632" y="160" width="228" height="136" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/><text x="656" y="213" font-size="27" font-weight="700">사실 구분</text><text x="656" y="254" font-size="19" fill="#475569">존재·운행·시각</text><path d="M 870 228 H 914" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#arrow)"/><rect x="924" y="160" width="228" height="136" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/><text x="948" y="213" font-size="27" font-weight="700">응답·화면</text><text x="948" y="254" font-size="19" fill="#475569">출처·UNKNOWN</text>
-<text x="48" y="363" font-size="21" fill="#334155">실 API 모드에서는 빠진 정보를 합성 값으로 채우지 않습니다. 실패한 조회는 정상 캐시로 남기지 않습니다.</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 210" width="880" height="210" role="img"><title>이동 프로필과 외부 접근성 정보를 묶어 개인화 경로와 ETA를 계산하는 흐름</title><desc>이동 프로필 입력 → 기본 경로 조회 → 중복 역 제거 · 병렬 접근성 조회(Singleflight 캐시) → 개인화 ETA 및 UNKNOWN 주의 안내 응답.</desc>
+<style>
+  .box { fill: #f6f8fa; stroke: #57606a; stroke-width: 1.5; }
+  .hot { fill: #ffebe9; stroke: #cf222e; stroke-width: 2; }
+  .good { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .accent { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.8; }
+  .panel { fill: none; stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .line { stroke: #57606a; stroke-width: 1.6; fill: none; }
+  .bad { stroke: #cf222e; stroke-width: 1.8; fill: none; }
+  .ok { stroke: #1a7f37; stroke-width: 1.8; fill: none; }
+  .blue { stroke: #0969da; stroke-width: 1.8; fill: none; }
+  .life { stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 4 4; }
+  text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; fill: #1f2328; }
+  .t { font-size: 14.5px; font-weight: 600; }
+  .s { font-size: 12px; fill: #57606a; }
+  .h { font-size: 13.5px; font-weight: 700; }
+  .m { font-size: 11.5px; fill: #57606a; font-family: ui-monospace, Menlo, monospace; }
+  .red { fill: #cf222e; } .green { fill: #1a7f37; } .bluet { fill: #0969da; }
+  .ah { fill: #57606a; } .ahbad { fill: #cf222e; } .ahok { fill: #1a7f37; } .ahb { fill: #0969da; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahbad" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahok" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ablu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="box" x="20" y="55" width="175" height="80" rx="8"/>
+<text class="t" x="107.5" y="90.5" text-anchor="middle">이동 프로필</text>
+<text class="s" x="107.5" y="109.5" text-anchor="middle">보조기구 · 보행속도</text>
+<rect class="accent" x="235" y="55" width="185" height="80" rx="8"/>
+<text class="t" x="327.5" y="90.5" text-anchor="middle">경로 후보 조회</text>
+<text class="s" x="327.5" y="109.5" text-anchor="middle">TMAP · DEMO/LIVE</text>
+<rect class="good" x="460" y="55" width="190" height="80" rx="8"/>
+<text class="t" x="555.0" y="90.5" text-anchor="middle">병렬 접근성 조회</text>
+<text class="s" x="555.0" y="109.5" text-anchor="middle">gather · Singleflight</text>
+<rect class="box" x="690" y="55" width="170" height="80" rx="8"/>
+<text class="t" x="775.0" y="90.5" text-anchor="middle">개인화 ETA 응답</text>
+<text class="s" x="775.0" y="109.5" text-anchor="middle">UNKNOWN 분리 표시</text>
+<path class="line" d="M195 95L233 95" marker-end="url(#a)"/>
+<path class="line" d="M420 95L458 95" marker-end="url(#a)"/>
+<path class="line" d="M650 95L688 95" marker-end="url(#a)"/>
+<text class="s" x="440" y="175" text-anchor="middle">확인 못 한 시설은 이용 가능으로 단정하지 않고 UNKNOWN으로 응답 · 이탈 시 재탐색</text>
+</svg>

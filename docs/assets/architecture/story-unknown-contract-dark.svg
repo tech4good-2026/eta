@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 280" width="880" height="280" role="img"><title>시설 목록 존재 여부와 실시간 운행 확인을 분리해 미확인 항목을 UNKNOWN으로 응답하는 계약</title><desc>엘리베이터 위치 목록에 있더라도 실시간 운행 관측 시각이 없으면 AVAILABLE로 단정하지 않고 UNKNOWN으로 응답해 교통약자 오안내를 차단한다.</desc>
+<style>
+  .box { fill: #161b22; stroke: #8b949e; stroke-width: 1.5; }
+  .hot { fill: #3d1214; stroke: #ff7b72; stroke-width: 2; }
+  .good { fill: #12261e; stroke: #3fb950; stroke-width: 2; }
+  .accent { fill: #122138; stroke: #58a6ff; stroke-width: 1.8; }
+  .panel { fill: none; stroke: #3d444d; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .line { stroke: #8b949e; stroke-width: 1.6; fill: none; }
+  .bad { stroke: #ff7b72; stroke-width: 1.8; fill: none; }
+  .ok { stroke: #3fb950; stroke-width: 1.8; fill: none; }
+  .blue { stroke: #58a6ff; stroke-width: 1.8; fill: none; }
+  .life { stroke: #6e7681; stroke-width: 1.2; stroke-dasharray: 4 4; }
+  text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; fill: #e6edf3; }
+  .t { font-size: 14.5px; font-weight: 600; }
+  .s { font-size: 12px; fill: #9198a1; }
+  .h { font-size: 13.5px; font-weight: 700; }
+  .m { font-size: 11.5px; fill: #9198a1; font-family: ui-monospace, Menlo, monospace; }
+  .red { fill: #ff7b72; } .green { fill: #3fb950; } .bluet { fill: #58a6ff; }
+  .ah { fill: #8b949e; } .ahbad { fill: #ff7b72; } .ahok { fill: #3fb950; } .ahb { fill: #58a6ff; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahbad" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahok" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ablu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="box" x="20" y="96" width="175" height="88" rx="8"/>
+<text class="t" x="107.5" y="126.0" text-anchor="middle">외부 공급자 응답</text>
+<text class="s" x="107.5" y="145.0" text-anchor="middle">위치 목록 · 도착 정보</text>
+<text class="s" x="107.5" y="164.0" text-anchor="middle">타임아웃 / 오류 포함</text>
+<rect class="good" x="255" y="24" width="245" height="72" rx="8"/>
+<text class="t" x="377.5" y="55.5" text-anchor="middle">운행 관측 시각 확인</text>
+<text class="s" x="377.5" y="74.5" text-anchor="middle">observedAt 존재</text>
+<rect class="accent" x="255" y="108" width="245" height="72" rx="8"/>
+<text class="t" x="377.5" y="139.5" text-anchor="middle">목록에만 존재 · 미관측</text>
+<text class="s" x="377.5" y="158.5" text-anchor="middle">exists: true · observedAt 없음</text>
+<rect class="hot" x="255" y="192" width="245" height="72" rx="8"/>
+<text class="t" x="377.5" y="223.5" text-anchor="middle">조회 실패 · 3초 초과</text>
+<text class="s" x="377.5" y="242.5" text-anchor="middle">공급자 오류 · 무응답</text>
+<path class="ok" d="M195 126L253 60" marker-end="url(#ao)"/>
+<path class="blue" d="M195 140L253 144" marker-end="url(#ablu)"/>
+<path class="bad" d="M195 154L253 228" marker-end="url(#ab)"/>
+<rect class="good" x="565" y="24" width="295" height="72" rx="8"/>
+<text class="t green" x="712.5" y="55.5" text-anchor="middle">AVAILABLE / 상태 표기</text>
+<text class="s" x="712.5" y="74.5" text-anchor="middle">관측 시각과 함께 안내</text>
+<rect class="hot" x="565" y="108" width="295" height="156" rx="8"/>
+<text class="t red" x="712.5" y="162.5" text-anchor="middle">status: UNKNOWN (확인 필요)</text>
+<text class="s" x="712.5" y="181.5" text-anchor="middle">이용 가능으로 단정하지 않음</text>
+<text class="s" x="712.5" y="200.5" text-anchor="middle">dataMode(DEMO/LIVE)와 함께</text>
+<text class="s" x="712.5" y="219.5" text-anchor="middle">화면에 주의 배지로 그대로 전달</text>
+<path class="ok" d="M500 60L563 60" marker-end="url(#ao)"/>
+<path class="bad" d="M500 144L563 160" marker-end="url(#ab)"/>
+<path class="bad" d="M500 228L563 210" marker-end="url(#ab)"/>
+</svg>

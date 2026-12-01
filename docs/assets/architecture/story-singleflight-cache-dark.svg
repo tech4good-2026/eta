@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" width="880" height="300" role="img"><title>빈 캐시에 동시 요청이 몰릴 때 Task 공유와 asyncio.shield로 중복 호출과 취소 전파를 막는 구조</title><desc>서울 엘리베이터 목록 캐시가 비어 있을 때 여러 요청이 동시에 들어오면 하나의 asyncio.Task를 공유해 외부 호출을 1회로 합치고, asyncio.shield로 한 대기자의 취소가 공유 작업을 취소하지 못하게 막는다.</desc>
+<style>
+  .box { fill: #161b22; stroke: #8b949e; stroke-width: 1.5; }
+  .hot { fill: #3d1214; stroke: #ff7b72; stroke-width: 2; }
+  .good { fill: #12261e; stroke: #3fb950; stroke-width: 2; }
+  .accent { fill: #122138; stroke: #58a6ff; stroke-width: 1.8; }
+  .panel { fill: none; stroke: #3d444d; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .line { stroke: #8b949e; stroke-width: 1.6; fill: none; }
+  .bad { stroke: #ff7b72; stroke-width: 1.8; fill: none; }
+  .ok { stroke: #3fb950; stroke-width: 1.8; fill: none; }
+  .blue { stroke: #58a6ff; stroke-width: 1.8; fill: none; }
+  .life { stroke: #6e7681; stroke-width: 1.2; stroke-dasharray: 4 4; }
+  text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; fill: #e6edf3; }
+  .t { font-size: 14.5px; font-weight: 600; }
+  .s { font-size: 12px; fill: #9198a1; }
+  .h { font-size: 13.5px; font-weight: 700; }
+  .m { font-size: 11.5px; fill: #9198a1; font-family: ui-monospace, Menlo, monospace; }
+  .red { fill: #ff7b72; } .green { fill: #3fb950; } .bluet { fill: #58a6ff; }
+  .ah { fill: #8b949e; } .ahbad { fill: #ff7b72; } .ahok { fill: #3fb950; } .ahb { fill: #58a6ff; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahbad" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahok" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ablu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="hot" x="20" y="34" width="160" height="56" rx="8"/>
+<text class="t" x="100.0" y="57.5" text-anchor="middle">요청 A (취소됨)</text>
+<text class="s" x="100.0" y="76.5" text-anchor="middle">빈 캐시 동시 진입</text>
+<rect class="box" x="20" y="114" width="160" height="56" rx="8"/>
+<text class="t" x="100.0" y="137.5" text-anchor="middle">요청 B</text>
+<text class="s" x="100.0" y="156.5" text-anchor="middle">빈 캐시 동시 진입</text>
+<rect class="box" x="20" y="194" width="160" height="56" rx="8"/>
+<text class="t" x="100.0" y="217.5" text-anchor="middle">요청 C</text>
+<text class="s" x="100.0" y="236.5" text-anchor="middle">빈 캐시 동시 진입</text>
+<rect class="accent" x="250" y="84" width="230" height="116" rx="8"/>
+<text class="t" x="365.0" y="118.5" text-anchor="middle">asyncio.shield + Task 공유</text>
+<text class="s" x="365.0" y="137.5" text-anchor="middle">첫 요청이 띄운 fetch Task를</text>
+<text class="s" x="365.0" y="156.5" text-anchor="middle">동시 대기자 전원이 공유</text>
+<text class="s" x="365.0" y="175.5" text-anchor="middle">요청 A 취소는 A에만 적용</text>
+<path class="bad" d="M180 62L248 118" marker-end="url(#ab)"/>
+<path class="line" d="M180 142L248 142" marker-end="url(#a)"/>
+<path class="line" d="M180 222L248 166" marker-end="url(#a)"/>
+<rect class="good" x="550" y="42" width="295" height="86" rx="8"/>
+<text class="t" x="697.5" y="71.0" text-anchor="middle">외부 엘리베이터 API</text>
+<text class="s" x="697.5" y="90.0" text-anchor="middle">원본 호출 1회로 병합</text>
+<text class="s" x="697.5" y="109.0" text-anchor="middle">성공 시 600초 TTL 캐시 적재</text>
+<rect class="good" x="550" y="158" width="295" height="86" rx="8"/>
+<text class="t" x="697.5" y="187.0" text-anchor="middle">응답 결과</text>
+<text class="s" x="697.5" y="206.0" text-anchor="middle">요청 B · C 모두 정상 수신</text>
+<text class="s" x="697.5" y="225.0" text-anchor="middle">실패는 캐시하지 않아 다음 요청 재시도</text>
+<path class="ok" d="M480 122L548 85" marker-end="url(#ao)"/>
+<path class="ok" d="M480 162L548 201" marker-end="url(#ao)"/>
+</svg>
