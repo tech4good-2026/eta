@@ -14,19 +14,15 @@
 
 일반 지도 앱의 예상 도착시간(ETA)은 비장애 성인의 표준 보행속도만 사용합니다. 교통약자에게 이 오차는 단순한 지연이 아니라 **지하철 · 저상버스 환승을 놓치는 연쇄 실패**로 이어집니다. My ETA는 이동 유형 · 보조기구 프로필과 안내 중 관측한 실제 보행속도로 ETA를 보정하고, 미확인 시설은 임의로 '있음' 처리하지 않고 `UNKNOWN`으로 정직하게 고지합니다.
 
-<p>
-<img src="docs/assets/screens/profile-mobile.png" alt="이동 프로필 보조기구 설정 화면" width="165" />
-<img src="docs/assets/screens/preferences-mobile.png" alt="접근성 선호 조건과 UNKNOWN 안내 화면" width="165" />
-<img src="docs/assets/screens/demo-mobile.png" alt="일반 안내와 내 속도 ETA 비교 경로 화면" width="165" />
-<img src="docs/assets/screens/arrival-mobile.png" alt="도착 완료와 보행속도 정밀 보정 리포트 화면" width="165" />
-</p>
-
-<details>
-<summary>데스크톱 통합 화면 보기</summary>
-
-![My ETA의 경로 비교와 안내 화면](docs/assets/screens/demo-desktop.png)
-
-</details>
+<table>
+  <tr>
+    <td align="center" width="20%"><img src="docs/assets/screens/profile-mobile.png" alt="이동 프로필 보조기구 설정 화면" width="160" /><br/><sub><b>1. 이동 프로필</b><br/>유형 · 보조기구</sub></td>
+    <td align="center" width="20%"><img src="docs/assets/screens/preferences-mobile.png" alt="접근성 선호 조건과 UNKNOWN 안내 화면" width="160" /><br/><sub><b>2. 접근성 조건</b><br/>UNKNOWN 안전 고지</sub></td>
+    <td align="center" width="20%"><img src="docs/assets/screens/demo-mobile.png" alt="일반 안내와 내 속도 ETA 비교 경로 화면" width="160" /><br/><sub><b>3. 개인화 경로</b><br/>일반 vs 내 속도 ETA</sub></td>
+    <td align="center" width="20%"><img src="docs/assets/screens/map-mobile.png" alt="카카오 지도 실시간 현위치 및 출발지 탐색 화면" width="160" /><br/><sub><b>4. 실시간 지도</b><br/>현위치 · 장소 탐색</sub></td>
+    <td align="center" width="20%"><img src="docs/assets/screens/arrival-mobile.png" alt="도착 완료와 보행속도 정밀 보정 리포트 화면" width="160" /><br/><sub><b>5. 도착 · 학습</b><br/>보행속도 정밀 보정</sub></td>
+  </tr>
+</table>
 
 | 단계 | 화면 · 사용자 기능 | 연결 API · 핵심 동작 |
 |---|---|---|
@@ -44,14 +40,7 @@ TMAP 경로 · Kakao 장소 · 서울 공공데이터(버스 · 지하철 · 엘
 
 ## 핵심 API 계약과 상태 설계
 
-```text
-시설 접근성 응답 계약 (docs/openapi.yaml ↔ frontend/src/api/types.ts)
-  exists       : 공공데이터 목록 등재 여부 (bool)
-  status       : AVAILABLE | UNAVAILABLE | UNKNOWN (실시간 미관측 · 타임아웃 시 UNKNOWN)
-  fetchedAt    : 시설 목록 조회 시각
-  observedAt   : 실시간 운행 관측 시각 (없으면 AVAILABLE 승격 금지)
-  dataMode     : DEMO (합성) | LIVE (실 API)
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/domain-contract-dark.png"><img src="docs/assets/architecture/domain-contract-light.png" alt="My ETA 도메인 모델 · UNKNOWN 접근성 계약 · GPS 비저장 경계" width="960"/></picture>
 
 ## 주요 설계 결정과 트레이드오프
 
