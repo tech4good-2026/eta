@@ -36,11 +36,35 @@
 
 TMAP 경로 · Kakao 장소 · 서울 공공데이터(버스 · 지하철 · 엘리베이터) 5종을 `backend/app/providers/` 어댑터 계층으로 묶고, `asyncio.gather` 병렬화 · Singleflight 캐시 · 3초 타임아웃 격리로 응답 안정성을 확보했습니다.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/architecture-dark.svg"><img src="docs/assets/architecture/architecture-light.svg" alt="My ETA 전체 시스템 아키텍처" width="920"/></picture>
+```mermaid
+flowchart LR
+  App["React 19 지도 웹앱<br/>Kakao Maps · 일반 vs 개인 ETA"] -->|REST| Engine["FastAPI · HTTPX<br/>asyncio.gather · Singleflight"]
+  Engine --> Route["TMAP 경로 · Kakao 장소<br/>후보 3경로"]
+  Engine --> Public["서울 공공데이터 3종<br/>버스 · 지하철 · 엘리베이터 (60->20회)"]
+  Engine --> Profile["개인 보행속도 프로필<br/>평균 속도만 저장 · 원본 GPS 미저장"]
+```
 
 ## 핵심 API 계약과 상태 설계
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/domain-contract-dark.png"><img src="docs/assets/architecture/domain-contract-light.png" alt="My ETA 도메인 모델 · UNKNOWN 접근성 계약 · GPS 비저장 경계" width="960"/></picture>
+```mermaid
+sequenceDiagram
+  actor User as 이동약자 사용자
+  participant Engine as FastAPI 경로 엔진
+  participant Cache as Singleflight 캐시
+  participant APIs as 서울 공공데이터 3종 (3초 타임아웃)
+
+  User->>Engine: POST /routes/search (이동 프로필 · 접근성 조건)
+  Engine->>Engine: 후보 3경로 중복 역 · 정류장 제거 (60 -> 20건)
+  Engine->>Cache: 중복 요청 병합 (asyncio.shield)
+  Cache->>APIs: asyncio.gather 병렬 조회
+  alt 3초 이내 정상 응답
+    APIs-->>Engine: 엘리베이터 · 저상버스 · 계단 상태
+  else 타임아웃 · 장애
+    APIs-->>Engine: 해당 구간만 UNKNOWN 격리 (낙관적 기본값 배제)
+  end
+  Engine-->>User: 일반 ETA vs 개인 속도 ETA + 지연 근거 반환
+  Note over User,Engine: 완주 시 평균 보행속도 표본만 반영 · 원본 GPS 좌표 영구 미저장
+```
 
 ## 주요 설계 결정과 트레이드오프
 
