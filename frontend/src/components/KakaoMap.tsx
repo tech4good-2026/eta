@@ -15,13 +15,22 @@ interface RouteSegmentPath {
   points: { lat: number; lng: number }[];
 }
 
-// 지도 경로선 모드별 색상/선 스타일 (단계 목록의 칩 색상과 일치).
-const LINE_META: Record<RouteMode, { color: string; style: string }> = {
-  walk: { color: "#059669", style: "shortdash" },
-  bus: { color: "#2563EB", style: "solid" },
-  subway: { color: "#7C3AED", style: "solid" },
-  taxi: { color: "#D97706", style: "solid" },
+// Naver Map / KakaoMap transit palette with crisp white outer casing
+const LINE_META: Record<RouteMode, { color: string; style: string; weight: number }> = {
+  walk: { color: "#6B7280", style: "shortdash", weight: 4 },
+  bus: { color: "#386DE8", style: "solid", weight: 5 },
+  subway: { color: "#0052A4", style: "solid", weight: 5 },
+  taxi: { color: "#111827", style: "solid", weight: 5 },
 };
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
 
 interface KakaoMapProps {
   center: { lat: number; lng: number };
@@ -32,7 +41,6 @@ interface KakaoMapProps {
   height?: string;
 }
 
-// Global declaration for TS environment
 declare global {
   interface Window {
     kakao: any;
@@ -54,7 +62,6 @@ export function KakaoMap({
   const [isMapApiReady, setIsMapApiReady] = useState(false);
   const [mapLoadFailed, setMapLoadFailed] = useState(false);
 
-  // Check if SDK has loaded
   useEffect(() => {
     let active = true;
     const startedAt = Date.now();
@@ -71,9 +78,9 @@ export function KakaoMap({
       if (!active) return;
       if (window.kakao?.maps) {
         if (isKakaoSdkReady(window.kakao)) {
-           markReady();
+          markReady();
         } else if (typeof window.kakao.maps.load === "function") {
-           window.kakao.maps.load(markReady);
+          window.kakao.maps.load(markReady);
         }
       } else {
         window.setTimeout(checkKakao, 50);
@@ -86,26 +93,21 @@ export function KakaoMap({
     };
   }, []);
 
-  // Initialize and Update Map
   useEffect(() => {
     if (!isMapApiReady || !containerRef.current) return;
 
     const { maps } = window.kakao;
     if (!maps || !maps.Map) return;
 
-    // 1. Create Map Instance if not existing
     if (!mapRef.current) {
       const options = {
         center: new maps.LatLng(center.lat, center.lng),
-        level: level,
+        level,
       };
       const map = new maps.Map(containerRef.current, options);
       mapRef.current = map;
-
-      // Prevent map pinch/zoom conflicts with scroll containers inside app
       map.setZoomable(true);
     } else {
-      // Just move center
       const latlng = new maps.LatLng(center.lat, center.lng);
       mapRef.current.setCenter(latlng);
       mapRef.current.setLevel(level);
@@ -113,14 +115,12 @@ export function KakaoMap({
 
     const map = mapRef.current;
 
-    // 2. Clear old overlays and markers
     overlayListRef.current.forEach((overlay) => overlay.setMap(null));
     overlayListRef.current = [];
 
     polylinesRef.current.forEach((line) => line.setMap(null));
     polylinesRef.current = [];
 
-    // 3. Render Custom Markers
     const bounds = new maps.LatLngBounds();
     let hasPins = false;
 
@@ -129,62 +129,62 @@ export function KakaoMap({
       bounds.extend(position);
       hasPins = true;
 
-      // 라벨을 핀 위에 두고, 핀 뾰족한 끝(하단)이 실제 좌표에 오도록 bottom-center로 앵커링.
+      const safeTitle = escapeHtml(marker.title || "");
       let contentHtml = "";
-      if (marker.type === "origin") {
+      let yAnchor = 1.0;
+
+      if (marker.type === "you") {
+        // Native iOS CoreLocation-style 16px cobalt GPS dot + translucent accuracy halo
+        yAnchor = 0.5;
         contentHtml = `
-          <div class="pin origin select-none pointer-events-none flex flex-col items-center">
-            <div class="bg-[#2563EB] text-white text-xs font-bold px-1.5 py-0.5 rounded shadow mb-1 whitespace-nowrap">${marker.title || "출발지"}</div>
-            <div class="pin-badge w-[30px] h-[30px] rounded-[50%_50%_50%_4px] rotate-45 flex items-center justify-center bg-[#2563EB] shadow-[0_1px_2px_rgba(15,23,42,.08)]">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" class="-rotate-45 w-[14px] h-[14px]">
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
+          <div style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;pointer-events:none;user-select:none;">
+            <span style="position:absolute;inset:0;border-radius:9999px;background:rgba(29,78,216,0.18);"></span>
+            <span style="position:relative;width:16px;height:16px;border-radius:9999px;background:#1D4ED8;border:3px solid #FFFFFF;box-shadow:0 2px 6px rgba(29,78,216,0.45);"></span>
+          </div>`;
+      } else if (marker.type === "origin") {
+        contentHtml = `
+          <div style="display:flex;flex-direction:column;align-items:center;pointer-events:none;user-select:none;">
+            <div style="background:#FFFFFF;color:#111827;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:14px;box-shadow:0 3px 10px rgba(15,23,42,0.16),0 0 0 1px rgba(15,23,42,0.06);white-space:nowrap;display:flex;align-items:center;gap:5px;margin-bottom:5px;">
+              <span style="width:7px;height:7px;border-radius:9999px;background:#059669;display:inline-block;"></span>
+              <span>${safeTitle || "출발"}</span>
             </div>
+            <span style="width:14px;height:14px;border-radius:9999px;background:#059669;border:3px solid #FFFFFF;box-shadow:0 2px 6px rgba(5,150,105,0.4);"></span>
           </div>`;
       } else if (marker.type === "dest") {
         contentHtml = `
-          <div class="pin dest select-none pointer-events-none flex flex-col items-center">
-            <div class="bg-[#F97316] text-white text-xs font-bold px-1.5 py-0.5 rounded shadow mb-1 whitespace-nowrap">${marker.title || "목적지"}</div>
-            <div class="pin-badge w-[30px] h-[30px] rounded-[50%_50%_50%_4px] rotate-45 flex items-center justify-center bg-[#F97316] shadow-[0_1px_2px_rgba(15,23,42,.08)]">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" class="-rotate-45 w-[14px] h-[14px]">
-                <path d="M12 21s-7-6.5-7-11.5A7 7 0 0119 9.5C19 14.5 12 21 12 21z"/>
-              </svg>
+          <div style="display:flex;flex-direction:column;align-items:center;pointer-events:none;user-select:none;">
+            <div style="background:#1D4ED8;color:#FFFFFF;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:14px;box-shadow:0 3px 12px rgba(29,78,216,0.34),0 0 0 2px #FFFFFF;white-space:nowrap;margin-bottom:5px;">
+              ${safeTitle || "도착"}
             </div>
+            <span style="width:14px;height:14px;border-radius:9999px;background:#1D4ED8;border:3px solid #FFFFFF;box-shadow:0 2px 6px rgba(29,78,216,0.45);"></span>
           </div>`;
       } else if (marker.type === "elevator") {
         contentHtml = `
-          <div class="pin elevator select-none pointer-events-none flex flex-col items-center">
-            <div class="w-[24px] h-[24px] rounded-full bg-white border-2 border-emerald-500 flex items-center justify-center text-xs font-bold text-emerald-600 shadow">EV</div>
-            <div class="bg-emerald-600 text-white text-xs font-bold px-1 py-0.5 rounded shadow mt-0.5 whitespace-nowrap">${marker.title || "엘리베이터"}</div>
-          </div>`;
-      } else if (marker.type === "you") {
-        contentHtml = `
-          <div class="pin you select-none pointer-events-none flex flex-col items-center">
-            <div class="bg-[#3B82F6] text-white text-xs font-bold px-1.5 py-0.5 rounded shadow mb-1 whitespace-nowrap">나의 위치</div>
-            <div class="pin-badge w-[30px] h-[30px] rounded-[50%_50%_50%_4px] rotate-45 flex items-center justify-center bg-white border-3 border-[#3B82F6] shadow-[0_1px_2px_rgba(15,23,42,.08)]">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2.4" class="-rotate-45 w-[14px] h-[14px]">
-                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2v-2h2zm0-4h-2V7h2z"/>
-              </svg>
+          <div style="display:flex;flex-direction:column;align-items:center;pointer-events:none;user-select:none;">
+            <div style="background:#0F766E;color:#FFFFFF;font-size:11px;font-weight:700;padding:4px 9px;border-radius:14px;box-shadow:0 3px 10px rgba(15,118,110,0.32),0 0 0 2px #FFFFFF;white-space:nowrap;display:flex;align-items:center;gap:4px;margin-bottom:4px;">
+              <span style="font-size:10px;font-weight:800;background:rgba(255,255,255,0.2);padding:1px 4px;border-radius:4px;">EV</span>
+              <span>${safeTitle || "승강기"}</span>
             </div>
+            <span style="width:10px;height:10px;border-radius:9999px;background:#FFFFFF;border:2.5px solid #0F766E;"></span>
           </div>`;
       }
 
       const customOverlay = new maps.CustomOverlay({
-        position: position,
+        position,
         content: contentHtml,
         xAnchor: 0.5,
-        yAnchor: 1.0,
+        yAnchor,
       });
 
       customOverlay.setMap(map);
       overlayListRef.current.push(customOverlay);
     });
 
-    // 4. Render Route Polylines. 세그먼트가 있으면 모드별 색상으로 나눠 그린다.
     const drawLine = (
       points: { lat: number; lng: number }[],
       color: string,
       style: string,
+      weight = 5,
     ) => {
       if (!points || points.length < 2) return;
       const linePath = points.map((pt) => {
@@ -193,11 +193,22 @@ export function KakaoMap({
         hasPins = true;
         return pos;
       });
+      // Outer crisp white casing (Naver Map / KakaoMap legibility over dense roads)
+      const casing = new maps.Polyline({
+        path: linePath,
+        strokeWeight: weight + 3.5,
+        strokeColor: "#FFFFFF",
+        strokeOpacity: 0.95,
+        strokeStyle: "solid",
+      });
+      casing.setMap(map);
+      polylinesRef.current.push(casing);
+
       const polyline = new maps.Polyline({
         path: linePath,
-        strokeWeight: 5,
+        strokeWeight: weight,
         strokeColor: color,
-        strokeOpacity: 0.9,
+        strokeOpacity: 0.95,
         strokeStyle: style,
       });
       polyline.setMap(map);
@@ -207,32 +218,33 @@ export function KakaoMap({
     if (routeSegments && routeSegments.length > 0) {
       routeSegments.forEach((segment) => {
         const meta = LINE_META[segment.mode];
-        drawLine(segment.points, meta.color, meta.style);
+        drawLine(segment.points, meta.color, meta.style, meta.weight);
       });
     } else if (routePath && routePath.length > 0) {
-      drawLine(routePath, "#2563EB", "solid");
+      drawLine(routePath, "#1D4ED8", "solid", 5);
     }
 
-    // 5. Fit bounds if there are markers or paths
     if (hasPins && markers.length > 1) {
       map.setBounds(bounds);
     }
   }, [isMapApiReady, center, level, markers, routePath, routeSegments]);
 
   return (
-    <div className="relative w-full overflow-hidden" style={{ height }}>
+    <div className="relative w-full overflow-hidden bg-[#F3F4F6]" style={{ height }}>
       {!isMapApiReady && (
-        <div className="absolute inset-0 bg-[#F1F5F9] flex flex-col items-center justify-center gap-2 z-10">
+        <div className="absolute inset-0 bg-[#F4F6F8] flex flex-col items-center justify-center gap-2 z-10 px-6 text-center">
           {mapLoadFailed ? (
             <>
-              <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold">!</div>
-              <p className="text-xs text-[#475569] font-medium font-sans">카카오 지도를 불러오지 못했습니다.</p>
-              <p className="text-xs text-slate-400">JavaScript 키와 허용 도메인을 확인해 주세요.</p>
+              <div className="w-9 h-9 rounded-full bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center">
+                <span className="ms" style={{ fontSize: 20 }}>map</span>
+              </div>
+              <p className="text-[13px] text-[#374151] font-semibold">카카오 지도를 불러오지 못했습니다</p>
+              <p className="text-[12px] text-[#8B95A1]">JavaScript 키와 허용 도메인을 확인해 주세요</p>
             </>
           ) : (
             <>
-              <div className="w-8 h-8 border-4 border-[#2563EB] border-t-transparent rounded-full animate-spin"></div>
-              <p className="text-xs text-[#475569] font-medium font-sans">카카오 지도 데이터를 구성하고 있습니다...</p>
+              <div className="w-7 h-7 border-[2.5px] border-[#1D4ED8] border-t-transparent rounded-full animate-spin" />
+              <p className="text-[12.5px] text-[#6B7280] font-medium">지도를 불러오는 중입니다</p>
             </>
           )}
         </div>

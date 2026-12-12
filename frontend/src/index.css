@@ -1,65 +1,93 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Space Grotesk", ui-monospace, monospace;
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Pretendard Variable", "Pretendard", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --bg: #F8FAFC;       /* Slate 50 */
-  --frame: #E2E8F0;    /* Slate 200 */
+  --bg: #F2F4F6;
   --surface: #FFFFFF;
-  --surface-2: #F1F5F9;  /* Slate 100 */
-  --ink: #0F172A;      /* Slate 900 */
-  --ink-soft: #475569; /* Slate 600 */
-  --muted: #94A3B8;    /* Slate 400 */
-  --line: #E2E8F0;     /* Slate 200 */
+  --surface-subtle: #F8FAFC;
+  --ink: #111827;
+  --ink-soft: #4B5563;
+  --muted: #8B95A1;
+  --line: #E5E8EB;
+  --line-soft: #F1F3F5;
 
-  --primary: #2563EB;     /* Blue 600 */
-  --primary-dark: #1D4ED8;/* Blue 700 */
-  --primary-soft: #DBEAFE;/* Blue 100 */
+  --primary: #1D4ED8;
+  --primary-hover: #1E40AF;
+  --primary-soft: #EFF6FF;
 
-  --accent: #F97316;      /* Orange 500 */
-  --accent-dark: #EA580C; /* Orange 600 */
-  --accent-soft: #FFEDD5; /* Orange 100 */
-
-  --alert: #EF4444;       /* Red 500 */
-  --alert-soft: #FEE2E2;  /* Red 100 */
-
-  --bus: #3B82F6;
-  --subway-a: #F59E0B;
-  --subway-b: #10B981;
-  --walk: #8B5CF6;
-  --taxi: #1E293B;
-
-  --radius-lg: 20px;
-  --radius-md: 12px;
-  --radius-sm: 8px;
-
-  --shadow-1: 0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.04);
-  --shadow-2: 0 12px 24px -4px rgba(15,23,42,.12), 0 4px 12px -2px rgba(15,23,42,.04);
+  --ev-teal: #0F766E;
+  --line-1: #0052A4;
+  --line-2: #00A84D;
+  --bus-blue: #386DE8;
+  --amber: #D97706;
+  --amber-soft: #FFFBEB;
+  --danger: #DC2626;
+  --danger-soft: #FEF2F2;
 }
 
 body {
-  background: var(--bg);
+  background: #0F172A;
   color: var(--ink);
   font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Google Material Symbols Rounded */
+.ms {
+  font-family: "Material Symbols Rounded";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: "FILL" 0, "wght" 450, "GRAD" 0, "opsz" 24;
+}
+
+.ms-fill {
+  font-variation-settings: "FILL" 1, "wght" 450, "GRAD" 0, "opsz" 24;
+}
+
+/* Hairline vertical separator (replaces middle dots) */
+.v-sep {
+  display: inline-block;
+  width: 1px;
+  height: 11px;
+  background: #D1D5DB;
+  vertical-align: middle;
+  margin: 0 7px;
 }
 
 /* Scrollbar styling */
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
+  height: 4px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--line);
+  background: #D1D5DB;
   border-radius: 99px;
 }
 
-/* Pace rhythm bar beat animation */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 @keyframes pacebeat {
   0%, 100% { opacity: 0.45; }
   50% { opacity: 1; }

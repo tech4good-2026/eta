@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-import { ArrowLeft, Check, Info, LogOut, ShieldAlert } from "lucide-react";
+import React, { useEffect, useState } from "react";
 import { UserProfile, CHAR_OPTIONS, DEVICE_OPTIONS } from "../types";
 
 interface ProfileScreenProps {
@@ -12,14 +11,73 @@ interface ProfileScreenProps {
   showToast: (msg: string) => void;
 }
 
+const DEVICE_META: Record<string, { icon: string; desc: string }> = {
+  MANUAL_WHEELCHAIR: { icon: "accessible", desc: "경사와 턱낮춤 우선 반영" },
+  POWER_WHEELCHAIR: { icon: "accessible_forward", desc: "승강기와 저상버스 필수" },
+  STROLLER: { icon: "stroller", desc: "계단 없는 넓은 보도" },
+  WALKER: { icon: "assist_walker", desc: "평탄한 노면 우선 안내" },
+  CANE: { icon: "elderly", desc: "여유 있는 환승 시간" },
+  CRUTCHES: { icon: "elderly", desc: "계단과 급경사 우회" },
+  NONE: { icon: "directions_walk", desc: "이동 속도만 맞춤 반영" },
+};
+
+const CHAR_DESC: Record<string, string> = {
+  PREGNANT: "계단과 환승 부담 최소화",
+  SENIOR: "여유 있는 보행 템포 반영",
+  MOBILITY_IMPAIRED: "승강기와 턱낮춤 동선 우선",
+  TEMPORARILY_INJURED: "계단과 언덕 구간 회피",
+  CAREGIVER_WITH_CHILD: "넓은 보도와 승강기 우선",
+  OTHER: "개인 보행 속도 중심 계산",
+};
+
+interface SwitchRowProps {
+  title: string;
+  requiredTag?: boolean;
+  desc: string;
+  checked: boolean;
+  onChange: (next: boolean) => void;
+}
+
+function SwitchRow({ title, requiredTag, desc, checked, onChange }: SwitchRowProps) {
+  return (
+    <label className="py-4 border-b border-[#F1F3F5] last:border-b-0 flex items-center justify-between gap-4 cursor-pointer">
+      <div className="min-w-0">
+        <div className="flex items-center gap-1.5">
+          <span className="text-[15.5px] font-semibold text-[#111827] tracking-[-0.02em]">{title}</span>
+          {requiredTag && (
+            <span className="text-[11px] font-semibold text-[#1D4ED8] bg-[#EFF6FF] px-1.5 py-0.5 rounded-[5px]">
+              필수
+            </span>
+          )}
+        </div>
+        <p className="mt-1 text-[13px] text-[#6B7280] leading-[1.4]">{desc}</p>
+      </div>
+      <span className="relative inline-flex shrink-0 items-center">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          className="sr-only"
+        />
+        <span
+          className={`w-[51px] h-[31px] rounded-full p-[2px] flex items-center transition-colors ${
+            checked ? "bg-[#1D4ED8] justify-end" : "bg-[#E5E7EB] justify-start"
+          }`}
+        >
+          <span className="w-[27px] h-[27px] rounded-full bg-white shadow-[0_2px_5px_rgba(0,0,0,0.16)]" />
+        </span>
+      </span>
+    </label>
+  );
+}
+
 export function ProfileScreen({
-  email,
   initialProfile,
   isEditMode = false,
   onComplete,
   onCancel,
   onDeleteAccount,
-  showToast
+  showToast,
 }: ProfileScreenProps) {
   const [step, setStep] = useState<number>(1);
   const [chars, setChars] = useState<string[]>(initialProfile.chars || []);
@@ -29,7 +87,6 @@ export function ProfileScreen({
   const [lowFloorBusRequired, setLowFloorBusRequired] = useState<boolean>(initialProfile.lowFloorBusRequired || false);
   const [avoidSteepSlopes, setAvoidSteepSlopes] = useState<boolean>(initialProfile.avoidSteepSlopes || false);
 
-  // Auto configure toggles based on mobility aid selection to make it extremely smart!
   useEffect(() => {
     if (!isEditMode) {
       if (devices.includes("MANUAL_WHEELCHAIR") || devices.includes("POWER_WHEELCHAIR")) {
@@ -41,7 +98,7 @@ export function ProfileScreen({
         setAvoidStairs(true);
         setElevatorRequired(true);
         setLowFloorBusRequired(true);
-      } else if (devices.includes("WALKER") || devices.includes("CANE")) {
+      } else if (devices.includes("WALKER") || devices.includes("CANE") || devices.includes("CRUTCHES")) {
         setAvoidStairs(true);
         setAvoidSteepSlopes(true);
       }
@@ -49,9 +106,7 @@ export function ProfileScreen({
   }, [devices, isEditMode]);
 
   const toggleChar = (code: string) => {
-    setChars((prev) =>
-      prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
-    );
+    setChars((prev) => (prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]));
   };
 
   const toggleDevice = (code: string) => {
@@ -65,17 +120,9 @@ export function ProfileScreen({
     }
   };
 
-  const handleNext = () => {
-    if (step < 3) {
-      setStep(step + 1);
-    } else {
-      handleSave();
-    }
-  };
-
   const handleSave = async () => {
     if (chars.length === 0) {
-      showToast("하나 이상의 사용자 유형을 체크해야 신체 프로필 설계가 완성됩니다.");
+      showToast("하나 이상의 이동 유형을 선택해 주세요.");
       setStep(1);
       return;
     }
@@ -88,46 +135,40 @@ export function ProfileScreen({
         avoidStairs,
         elevatorRequired,
         lowFloorBusRequired,
-        avoidSteepSlopes
+        avoidSteepSlopes,
       };
       await onComplete(updatedProfile);
-      showToast(isEditMode ? "개인용 이동 특성 및 경고 세팅이 수정되었습니다." : "최초 신체 맞춤 ETA 프로필 등록 성공!");
+      showToast(isEditMode ? "이동 프로필과 안전 조건이 저장되었습니다." : "맞춤 이동 프로필이 등록되었습니다.");
     } catch (e: any) {
       showToast(e.message || "프로필 저장 중 오류가 발생했습니다.");
     }
   };
 
-  const handleLogout = () => {
-    if (confirm("로그아웃 하시겠습니까? 이 기기의 로그인 정보가 삭제됩니다.")) {
-      try {
-        showToast("로그아웃되었습니다.");
-        if (onDeleteAccount) onDeleteAccount();
-      } catch (err) {
-        showToast("로그아웃 처리 중 실패했습니다.");
-      }
+  const handleNext = () => {
+    if (step < 3) {
+      setStep(step + 1);
+    } else {
+      void handleSave();
     }
   };
 
-  // Label resolving helpers
-  const getCharLabel = (code: string) => CHAR_OPTIONS.find((c) => c.code === code)?.label || code;
-  const getDeviceLabel = (code: string) => DEVICE_OPTIONS.find((d) => d.code === code)?.label || code;
+  const handleLogout = () => {
+    if (confirm("로그아웃 하시겠습니까? 이 기기의 로그인 정보가 삭제됩니다.")) {
+      showToast("로그아웃되었습니다.");
+      if (onDeleteAccount) onDeleteAccount();
+    }
+  };
+
+  const progressWidth = `${Math.round((step / 3) * 100)}%`;
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col px-6 py-5 bg-slate-50 overflow-y-auto custom-scrollbar" id="view-profile-screen">
-      {/* Progress top indicator */}
-      {!isEditMode && (
-        <div className="flex justify-between gap-1.5 w-full mb-5">
-          <span className={`h-1 flex-1 rounded ${step >= 1 ? "bg-blue-600" : "bg-slate-200"}`}></span>
-          <span className={`h-1 flex-1 rounded ${step >= 2 ? "bg-blue-600" : "bg-slate-200"}`}></span>
-          <span className={`h-1 flex-1 rounded ${step >= 3 ? "bg-blue-600" : "bg-slate-200"}`}></span>
-        </div>
-      )}
-
-      {/* Header controls */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
+    <div className="flex-1 min-h-0 flex flex-col bg-white overflow-hidden" id="view-profile-screen">
+      {/* Top Navigation & Thin Progress Bar */}
+      <div className="h-[48px] px-4 flex items-center justify-between shrink-0">
+        <div className="flex items-center gap-1">
           {(isEditMode || step > 1) && (
             <button
+              type="button"
               onClick={() => {
                 if (step > 1) {
                   setStep(step - 1);
@@ -135,218 +176,225 @@ export function ProfileScreen({
                   onCancel();
                 }
               }}
-              className="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm border border-slate-200"
+              className="w-8 h-8 -ml-1 rounded-full flex items-center justify-center text-[#111827] hover:bg-[#F3F4F6] cursor-pointer"
+              aria-label="이전"
             >
-              <ArrowLeft className="w-4 h-4 text-slate-800" />
+              <span className="ms" style={{ fontSize: 25 }}>
+                chevron_left
+              </span>
             </button>
           )}
-          <span className="text-sm font-bold text-slate-600">
-            {isEditMode ? "프로필 수정" : `STEP 0${step} / 03`}
-          </span>
+          {isEditMode && <span className="text-[15px] font-bold text-[#111827]">이동 프로필 설정</span>}
         </div>
 
-        {isEditMode && (
-          <button
-            onClick={handleLogout}
-            className="text-slate-500 hover:text-slate-700 flex items-center gap-1.5 text-xs font-bold py-1 px-2.5 rounded-lg hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-all cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            로그아웃
-          </button>
+        <div className="flex items-center gap-3">
+          <span className={`text-[13px] font-semibold ${step === 3 ? "text-[#1D4ED8]" : "text-[#6B7280]"}`}>
+            {step} / 3
+          </span>
+          {isEditMode && (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="text-[12.5px] font-semibold text-[#6B7280] hover:text-[#111827] cursor-pointer"
+            >
+              로그아웃
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="h-[2px] w-full bg-[#EEF2F6] shrink-0">
+        <div className="h-full bg-[#1D4ED8] transition-all duration-200" style={{ width: progressWidth }} />
+      </div>
+
+      {/* Scrollable Body */}
+      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+        {step === 1 && (
+          <div className="px-5 pt-6 pb-4">
+            <h2 className="text-[22px] font-bold text-[#111827] leading-[1.34] tracking-[-0.03em]">
+              해당하는 이동 유형을
+              <br />
+              선택해 주세요
+            </h2>
+            <p className="mt-2 text-[14px] text-[#6B7280] leading-[1.5]">
+              복수 선택할 수 있어요. 선택한 조건에 맞춰 기준 보행 속도를 계산합니다.
+            </p>
+
+            <div className="mt-5 grid grid-cols-2 gap-2.5" id="profile-chars-container">
+              {CHAR_OPTIONS.map((opt) => {
+                const isSelected = chars.includes(opt.code);
+                const cleanLabel = opt.label.replaceAll("·", " 및 ");
+                return (
+                  <button
+                    type="button"
+                    key={opt.code}
+                    onClick={() => toggleChar(opt.code)}
+                    className={`p-3.5 rounded-[14px] text-left transition-all cursor-pointer flex flex-col justify-between min-h-[92px] ${
+                      isSelected
+                        ? "bg-[#F4F8FF] border-[1.8px] border-[#1D4ED8]"
+                        : "bg-white border-[1.4px] border-[#E5E8EB] hover:border-[#93C5FD]"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span
+                        className={`text-[14.5px] font-bold leading-snug tracking-[-0.02em] ${
+                          isSelected ? "text-[#1E40AF]" : "text-[#111827]"
+                        }`}
+                      >
+                        {cleanLabel}
+                      </span>
+                      {isSelected && (
+                        <span className="w-5 h-5 rounded-full bg-[#1D4ED8] flex items-center justify-center shrink-0">
+                          <span className="ms text-white" style={{ fontSize: 13 }}>
+                            check
+                          </span>
+                        </span>
+                      )}
+                    </div>
+                    <span className="mt-2 text-[12px] text-[#6B7280] leading-[1.35]">
+                      {CHAR_DESC[opt.code] || "맞춤 이동 경로 적용"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="px-5 pt-6 pb-4">
+            <h2 className="text-[22px] font-bold text-[#111827] leading-[1.34] tracking-[-0.03em]">
+              어떤 이동 보조기구를
+              <br />
+              주로 사용하시나요?
+            </h2>
+            <p className="mt-2 text-[14px] text-[#6B7280] leading-[1.5]">
+              선택한 수단에 맞춰 계단 회피와 승강기 필수 조건을 자동으로 설정해 드려요.
+            </p>
+
+            <div className="mt-5 grid grid-cols-2 gap-2.5" id="profile-devices-container">
+              {DEVICE_OPTIONS.map((opt) => {
+                const isSelected = devices.includes(opt.code);
+                const meta = DEVICE_META[opt.code] || { icon: "directions_walk", desc: "맞춤 경로 적용" };
+                return (
+                  <button
+                    type="button"
+                    key={opt.code}
+                    onClick={() => toggleDevice(opt.code)}
+                    className={`p-3.5 rounded-[14px] text-left transition-all cursor-pointer flex flex-col ${
+                      isSelected
+                        ? "bg-[#F4F8FF] border-[1.8px] border-[#1D4ED8]"
+                        : "bg-white border-[1.4px] border-[#E5E8EB] hover:border-[#93C5FD]"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between mb-3">
+                      <span
+                        className={`w-9 h-9 rounded-[10px] flex items-center justify-center ${
+                          isSelected ? "bg-[#1D4ED8] text-white" : "bg-[#F3F4F6] text-[#374151]"
+                        }`}
+                      >
+                        <span className="ms" style={{ fontSize: 21 }}>
+                          {meta.icon}
+                        </span>
+                      </span>
+                      {isSelected && (
+                        <span className="w-5 h-5 rounded-full bg-[#1D4ED8] flex items-center justify-center">
+                          <span className="ms text-white" style={{ fontSize: 13 }}>
+                            check
+                          </span>
+                        </span>
+                      )}
+                    </div>
+                    <span
+                      className={`text-[14.5px] font-bold tracking-[-0.02em] ${
+                        isSelected ? "text-[#1E40AF]" : "text-[#111827]"
+                      }`}
+                    >
+                      {opt.label}
+                    </span>
+                    <span className="mt-0.5 text-[11.5px] text-[#6B7280] leading-[1.35]">{meta.desc}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div>
+            <div className="px-5 pt-6 pb-5">
+              <h2 className="text-[22px] font-bold text-[#111827] leading-[1.34] tracking-[-0.03em]">
+                안전 이동 조건을
+                <br />
+                확인해 주세요
+              </h2>
+              <p className="mt-2 text-[14px] text-[#6B7280] leading-[1.5]">
+                필수 조건을 만족하는 경로를 먼저 보여드려요.
+              </p>
+            </div>
+
+            <div className="h-2 bg-[#F2F4F6]" />
+
+            <div className="px-5">
+              <SwitchRow
+                title="계단 없는 경로 우선"
+                requiredTag
+                desc="도보 이동 시 계단이 없는 우회길을 우선 안내해요"
+                checked={avoidStairs}
+                onChange={setAvoidStairs}
+              />
+              <SwitchRow
+                title="지하철 엘리베이터 필수"
+                requiredTag
+                desc="환승과 출입 시 승강기가 있는 동선으로 연결해요"
+                checked={elevatorRequired}
+                onChange={setElevatorRequired}
+              />
+              <SwitchRow
+                title="저상버스 우선 탑승"
+                desc="슬로프 탑승 가능한 저상버스 배차를 반영해요"
+                checked={lowFloorBusRequired}
+                onChange={setLowFloorBusRequired}
+              />
+              <SwitchRow
+                title="급경사 구간 회피"
+                desc="경사 4도 초과 언덕 구간을 우선 피해요"
+                checked={avoidSteepSlopes}
+                onChange={setAvoidSteepSlopes}
+              />
+            </div>
+
+            <div className="h-2 bg-[#F2F4F6]" />
+
+            <div className="p-5">
+              <div className="bg-[#FFFBF0] rounded-[14px] p-4 flex items-start gap-2.5">
+                <span className="ms ms-fill text-[#D97706] shrink-0 mt-0.5" style={{ fontSize: 20 }}>
+                  info
+                </span>
+                <div>
+                  <p className="text-[13.5px] font-bold text-[#92400E] leading-[1.4]">
+                    승강기 정보가 확인되지 않은 구간은 따로 표시해요
+                  </p>
+                  <p className="mt-1 text-[12.5px] text-[#78350F]/90 leading-[1.52]">
+                    점검 중이거나 실시간 정보가 없는 시설은 현장 확인 필요 상태로 구분해 계단 앞 우회를 줄여드려요.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         )}
       </div>
 
-      <div className="flex-1 flex flex-col justify-between">
-        {/* STEP 1: PHYSICAL TYPE */}
-        {(isEditMode ? step === 1 : step === 1) && (
-          <div className="space-y-4">
-            <div>
-              <h2 className="text-[19.5px] font-bold text-slate-900 leading-snug">
-                이동 시 해당하는 신체 특성이 있으신가요?
-              </h2>
-              <p className="text-sm text-slate-500 mt-1">
-                복수 선택이 가능합니다. 이 선택 정보는 사용자 속도를 조정하고 교통약자 맞춤 노선을 분석하는 핵심 정보가 됩니다.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5" id="profile-chars-container">
-              {CHAR_OPTIONS.map((opt) => {
-                const isSelected = chars.includes(opt.code);
-                return (
-                  <button
-                    key={opt.code}
-                    onClick={() => toggleChar(opt.code)}
-                    className={`p-3 rounded-xl border-[1.5px] text-left font-bold transition-all transform active:scale-95 flex flex-col justify-between h-[82px] cursor-pointer ${
-                      isSelected
-                        ? "bg-blue-50 border-blue-600 text-blue-600"
-                        : "bg-white border-slate-200 text-slate-600 hover:border-blue-600"
-                    }`}
-                  >
-                    <span className="text-base">{opt.label}</span>
-                    {isSelected && <Check className="w-4 h-4 text-blue-600 self-end" />}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="p-3 bg-blue-50 border border-blue-100 rounded-xl text-sm text-blue-600 leading-relaxed flex items-start gap-2">
-              <Info className="w-4 h-4 shrink-0 mt-0.5" />
-              <span><b>알림:</b> 보조 기구 세부 설정(휠체어, 유모차 등)은 다음 장에서 이어집니다.</span>
-            </div>
-          </div>
-        )}
-
-        {/* STEP 2: MOBILITY AID */}
-        {step === 2 && (
-          <div className="space-y-4">
-            <div>
-              <h2 className="text-[19.5px] font-bold text-slate-900 leading-snug">
-                현재 일상적으로 사용하는 보조기구가 있나요?
-              </h2>
-              <p className="text-sm text-slate-500 mt-1">
-                휠체어/유모차 등의 수단은 계단이나 극단적인 경사로, 지하철 리프트 탑승 필수 여부를 파악하는 기준이 됩니다.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2" id="profile-devices-container">
-              {DEVICE_OPTIONS.map((opt) => {
-                const isSelected = devices.includes(opt.code);
-                return (
-                  <button
-                    key={opt.code}
-                    onClick={() => toggleDevice(opt.code)}
-                    className={`py-2.5 px-4.5 rounded-full text-base font-bold border-[1.5px] transition-all transform active:scale-95 cursor-pointer ${
-                      isSelected
-                        ? "bg-blue-600 border-blue-600 text-white"
-                        : "bg-white border-slate-200 text-slate-600 hover:border-blue-500"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl text-sm text-amber-700 leading-relaxed flex items-start gap-2">
-              <Info className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>
-                <b>자동 분석 기능:</b> 휠체어나 유모차 선택 시, 다음 챕터의 계단 회피 및 엘리베이터 필수 옵션이 지능형 안전모드로 자동 켜집니다.
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* STEP 3: ACCESSIBILITY PREFERENCES */}
-        {step === 3 && (
-          <div className="space-y-4">
-            <div>
-              <h2 className="text-[19.5px] font-bold text-slate-900 leading-snug">
-                상세 접근성 선호 조건을 설정하세요
-              </h2>
-              <p className="text-sm text-slate-500 mt-1">
-                사용자 선호도와 필수 규정에 의거하여 안전 노선을 선별하고 차트의 정렬 순서 우선순위를 결정합니다.
-              </p>
-            </div>
-
-            <div className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200">
-              <div className="flex items-center justify-between py-1.5">
-                <div>
-                  <h4 className="text-base font-bold text-slate-900">계단 경로 회피</h4>
-                  <p className="text-sm text-slate-400">도보 안내 시 계단이 포함된 우회길 무조건 유도</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={avoidStairs}
-                  onChange={(e) => setAvoidStairs(e.target.checked)}
-                  className="w-5 h-5 accent-blue-600 cursor-pointer"
-                />
-              </div>
-
-              <div className="border-t border-slate-100 my-2"></div>
-
-              <div className="flex items-center justify-between py-1.5">
-                <div>
-                  <h4 className="text-base font-bold text-slate-900">지하철 엘리베이터 필수</h4>
-                  <p className="text-sm text-slate-400">환승 및 진출입 시 리프트 대신 엘리베이터 중심 안내</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={elevatorRequired}
-                  onChange={(e) => setElevatorRequired(e.target.checked)}
-                  className="w-5 h-5 accent-blue-600 cursor-pointer"
-                />
-              </div>
-
-              <div className="border-t border-slate-100 my-2"></div>
-
-              <div className="flex items-center justify-between py-1.5">
-                <div>
-                  <h4 className="text-base font-bold text-slate-900">저상 버스 필수 탑승</h4>
-                  <p className="text-sm text-slate-400">계단식 버스 제외 및 전 차량 슬로프 탑승 지원 버스</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={lowFloorBusRequired}
-                  onChange={(e) => setLowFloorBusRequired(e.target.checked)}
-                  className="w-5 h-5 accent-blue-600 cursor-pointer"
-                />
-              </div>
-
-              <div className="border-t border-slate-100 my-2"></div>
-
-              <div className="flex items-center justify-between py-1.5">
-                <div>
-                  <h4 className="text-base font-bold text-slate-900">급경사 구간 회피</h4>
-                  <p className="text-sm text-slate-400">휠체어 미끄러짐 방지를 위한 4도 초과 언덕길 회피</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={avoidSteepSlopes}
-                  onChange={(e) => setAvoidSteepSlopes(e.target.checked)}
-                  className="w-5 h-5 accent-blue-600 cursor-pointer"
-                />
-              </div>
-            </div>
-
-            <div className="p-3 bg-red-50 border border-red-100 rounded-xl text-sm text-red-600 leading-relaxed flex items-start gap-1.5">
-              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>
-                <b>안전 보증 disclaimer:</b> 정보 미확인(`UNKNOWN`) 인프라의 가동 불가 우려 등으로 인해 안내 내용이 실시간 도로 상태와 완벽히 다를 수 있음을 주의바랍니다.
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* Action Controls */}
-        <div className="space-y-2 mt-5">
-          {isEditMode ? (
-            <button
-              onClick={step === 3 ? handleSave : () => setStep(step + 1)}
-              disabled={chars.length === 0}
-              className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white disabled:bg-slate-300 rounded-full font-bold text-[14px] shadow-sm transform active:scale-[0.98] transition-all cursor-pointer"
-            >
-              {step === 3 ? "프로필 변경 사항 적용 및 보도 재산출" : "다음 설정으로"}
-            </button>
-          ) : (
-            <div className="flex gap-2">
-              {step > 1 && (
-                <button
-                  onClick={() => setStep(step - 1)}
-                  className="w-1/3 py-3.5 bg-white border border-slate-300 text-slate-700 rounded-full font-bold text-[14px] transform active:scale-[0.98] transition-all cursor-pointer"
-                >
-                  이전
-                </button>
-              )}
-              <button
-                onClick={handleNext}
-                disabled={step === 1 && chars.length === 0}
-                className="flex-1 py-3.5 bg-blue-600 hover:bg-blue-700 text-white disabled:bg-slate-300 rounded-full font-bold text-[14px] shadow-sm transform active:scale-[0.98] transition-all cursor-pointer"
-              >
-                {step === 3 ? "맞춤형 이동 분석 시작" : "다음 단계로"}
-              </button>
-            </div>
-          )}
-        </div>
+      {/* Pinned Bottom CTA */}
+      <div className="px-5 py-3.5 bg-white border-t border-[#F1F3F5] shrink-0">
+        <button
+          type="button"
+          onClick={handleNext}
+          disabled={step === 1 && chars.length === 0}
+          className="w-full h-[52px] bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:bg-[#CBD5E1] text-white rounded-[13px] font-semibold text-[15.5px] tracking-[-0.02em] active:scale-[0.99] transition-all cursor-pointer"
+        >
+          {step === 3 ? (isEditMode ? "조건 저장하고 지도 보기" : "조건 저장하고 시작하기") : "다음으로"}
+        </button>
       </div>
     </div>
   );
