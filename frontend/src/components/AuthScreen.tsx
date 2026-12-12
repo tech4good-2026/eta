@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Navigation, ShieldCheck, AlertTriangle } from "lucide-react";
 import { signInDemo, signUpDemo } from "../utils/demoSession";
 
 interface AuthScreenProps {
@@ -18,19 +17,19 @@ export function AuthScreen({ onAuthSuccess, showToast }: AuthScreenProps) {
     setErrorMsg(null);
 
     if (!email.trim() || !password.trim()) {
-      setErrorMsg("이메일과 비밀번호를 모두 입력해주세요.");
+      setErrorMsg("이메일과 비밀번호를 모두 입력해 주세요.");
       return;
     }
 
     if (!isLogin && password.length < 8) {
-      setErrorMsg("비밀번호는 최소 8자 이상이어야 합니다. (보안 정책 규정)");
+      setErrorMsg("비밀번호는 최소 8자 이상이어야 합니다.");
       return;
     }
 
     try {
       if (isLogin) {
         const session = signInDemo(email, password);
-        showToast("로그인 성공! 안전 이동 프로필 정보를 수집 중입니다.");
+        showToast("로그인되었습니다. 이동 프로필을 불러오는 중입니다.");
         await onAuthSuccess(session.email);
       } else {
         const guidance = signUpDemo();
@@ -41,107 +40,143 @@ export function AuthScreen({ onAuthSuccess, showToast }: AuthScreenProps) {
       }
     } catch (err: any) {
       if (err.message.includes("INVALID_CREDENTIALS")) {
-        setErrorMsg("잘못된 비밀번호이거나 가입되지 않은 이메일입니다. (401 INVALID_CREDENTIALS)");
+        setErrorMsg("이메일 또는 비밀번호가 올바르지 않습니다.");
       } else {
         setErrorMsg(err.message || "인증 오류가 발생했습니다.");
       }
     }
   };
 
+  const fillDemoCredentials = () => {
+    setIsLogin(true);
+    setEmail("test@eta.com");
+    setPassword("password123");
+    setErrorMsg(null);
+  };
+
   return (
-    <div className="flex-1 min-h-0 flex flex-col justify-between px-6 py-6 overflow-y-auto custom-scrollbar" id="view-login-screen">
+    <div
+      className="flex-1 min-h-0 flex flex-col justify-between bg-white px-5 py-7 overflow-y-auto custom-scrollbar"
+      id="view-login-screen"
+    >
       <div className="flex-1 flex flex-col justify-center">
-        {/* Logo */}
-        <div className="w-[58px] h-[58px] rounded-[18px] bg-blue-600 flex items-center justify-center mb-5 shadow-sm">
-          <Navigation className="w-[28px] h-[28px] text-white rotate-45" />
-        </div>
-
-        <h1 className="text-[26px] font-bold leading-[1.25] tracking-tight text-slate-900 mb-2">
-          당신의 보행 템포로<br />
-          계산한 맞춤 경로
-        </h1>
-        <p className="text-base leading-relaxed text-slate-600 mb-6">
-          보행 가이드 <b>ETA</b>는 휠체어, 유모차, 고령자 등 신체 상태에 알맞게 소요시간을 보정하고 우회 안전 경로를 유도합니다.
-        </p>
-
-        {/* Auth form Card */}
-        <div className="bg-white rounded-[20px] p-5 border border-slate-200 shadow-sm mb-4">
-          <div className="flex border-b border-slate-100 pb-3 mb-4 gap-4">
-            <button
-              onClick={() => {
-                setIsLogin(true);
-                setErrorMsg(null);
-              }}
-              className={`pb-1 text-[14.5px] font-bold transition-all ${
-                isLogin ? "text-blue-600 border-b-2 border-blue-600" : "text-slate-400"
-              }`}
-            >
-              로그인
-            </button>
-            <button
-              onClick={() => {
-                setIsLogin(false);
-                setErrorMsg(null);
-              }}
-              className={`pb-1 text-[14.5px] font-bold transition-all ${
-                !isLogin ? "text-blue-600 border-b-2 border-blue-600" : "text-slate-400"
-              }`}
-            >
-              간편 가입
-            </button>
+        {/* Brand Lockup */}
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-11 h-11 rounded-[13px] bg-[#1D4ED8] flex items-center justify-center shadow-[0_6px_16px_rgba(29,78,216,0.24)]">
+            <svg width="24" height="24" viewBox="0 0 40 40" fill="none">
+              <path
+                d="M20 5C12.82 5 7 10.82 7 18C7 26.8 18.2 35.1 19.3 35.9C19.72 36.2 20.28 36.2 20.7 35.9C21.8 35.1 33 26.8 33 18C33 10.82 27.18 5 20 5Z"
+                fill="#FFFFFF"
+                fillOpacity="0.18"
+                stroke="#FFFFFF"
+                strokeWidth="2.8"
+              />
+              <circle cx="20" cy="17.5" r="5.5" fill="#FFFFFF" />
+            </svg>
           </div>
-
-          <form onSubmit={handleSubmit} className="space-y-3.5">
-            <div>
-              <label className="block text-sm font-bold text-slate-500 mb-1">이메일 계정</label>
-              <input
-                type="email"
-                placeholder="example@eta.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full text-base px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 text-slate-950"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-slate-500 mb-1">비밀번호 {!isLogin && "(최소 8자 이상)"}</label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full text-base px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 text-slate-950"
-              />
-            </div>
-
-            {errorMsg && (
-              <div className="p-2.5 bg-red-50 border border-red-100 text-red-500 text-sm font-semibold rounded-lg flex items-start gap-1.5 leading-snug">
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-full font-bold text-[14px] shadow-sm transform active:scale-[0.98] transition-all cursor-pointer"
-            >
-              {isLogin ? "내 안전 속도로 로그인하기" : "데모 계정 안내받기"}
-            </button>
-          </form>
-        </div>
-
-        <div className="flex items-center gap-1.5 justify-center py-2 text-xs font-bold text-slate-500">
-          <span className="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-xs font-mono">가상체험</span>
-          <span>아이디: <b className="text-slate-800">test@eta.com</b> / 비번: <b className="text-slate-800">password123</b></span>
-        </div>
-      </div>
-
-      <div className="space-y-2 mt-4">
-        <div className="p-3 bg-slate-100 rounded-xl flex items-start gap-2 text-sm text-slate-500 leading-relaxed">
-          <ShieldCheck className="w-4.5 h-4.5 text-blue-600 shrink-0 mt-0.5" />
-          <span>
-            <b>개인정보 원칙 보장:</b> ETA 서비스는 사용자가 안내를 위해 수집하는 어떠한 실시간 GPS 동선 데이터도 외부에 저장하거나 임의 가공하지 않습니다.
+          <span className="text-[24px] font-extrabold tracking-[-0.04em] text-[#111827]">
+            My <span className="text-[#1D4ED8]">ETA</span>
           </span>
         </div>
+
+        <h1 className="text-[23px] font-bold leading-[1.34] tracking-[-0.03em] text-[#111827]">
+          나의 이동 속도를 반영한
+          <br />
+          배리어프리 길찾기
+        </h1>
+        <p className="mt-2 text-[14px] leading-[1.52] text-[#6B7280] mb-7">
+          휠체어, 유모차, 보행 속도에 맞춰 계단 없는 동선과 실제 도착 시간을 안내합니다.
+        </p>
+
+        {/* Clean Underline Mode Tabs */}
+        <div className="flex border-b border-[#E5E8EB] mb-5">
+          <button
+            type="button"
+            onClick={() => {
+              setIsLogin(true);
+              setErrorMsg(null);
+            }}
+            className={`flex-1 pb-2.5 text-[14px] font-bold transition-colors relative cursor-pointer ${
+              isLogin ? "text-[#111827]" : "text-[#8B95A1]"
+            }`}
+          >
+            로그인
+            {isLogin && <span className="absolute left-4 right-4 -bottom-px h-[2.5px] bg-[#111827] rounded-full" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIsLogin(false);
+              setErrorMsg(null);
+            }}
+            className={`flex-1 pb-2.5 text-[14px] font-bold transition-colors relative cursor-pointer ${
+              !isLogin ? "text-[#111827]" : "text-[#8B95A1]"
+            }`}
+          >
+            간편 가입
+            {!isLogin && <span className="absolute left-4 right-4 -bottom-px h-[2.5px] bg-[#111827] rounded-full" />}
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3.5">
+          <div>
+            <label className="block text-[12.5px] font-semibold text-[#4B5563] mb-1.5">이메일</label>
+            <input
+              type="email"
+              placeholder="test@eta.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full h-[46px] text-[14.5px] px-3.5 bg-[#F3F4F6] border border-transparent focus:border-[#1D4ED8] focus:bg-white rounded-[12px] focus:outline-none text-[#111827] transition-colors"
+            />
+          </div>
+          <div>
+            <label className="block text-[12.5px] font-semibold text-[#4B5563] mb-1.5">
+              비밀번호 {!isLogin && "(8자 이상)"}
+            </label>
+            <input
+              type="password"
+              placeholder="비밀번호 입력"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full h-[46px] text-[14.5px] px-3.5 bg-[#F3F4F6] border border-transparent focus:border-[#1D4ED8] focus:bg-white rounded-[12px] focus:outline-none text-[#111827] transition-colors"
+            />
+          </div>
+
+          {errorMsg && (
+            <div className="px-3.5 py-2.5 bg-[#FEF2F2] text-[#B91C1C] text-[13px] font-semibold rounded-[11px] flex items-start gap-2">
+              <span className="ms ms-fill text-[#DC2626] shrink-0" style={{ fontSize: 18 }}>
+                error
+              </span>
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="w-full h-[52px] mt-1 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white rounded-[13px] font-semibold text-[15.5px] tracking-[-0.02em] active:scale-[0.99] transition-all cursor-pointer"
+          >
+            {isLogin ? "시작하기" : "체험 계정 안내받기"}
+          </button>
+        </form>
+
+        <button
+          type="button"
+          onClick={fillDemoCredentials}
+          className="mt-4 w-full py-2.5 px-3 rounded-[11px] bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#EEF2F6] flex items-center justify-between text-[12.5px] text-[#4B5563] cursor-pointer transition-colors"
+        >
+          <span>
+            체험 계정 <b className="text-[#111827] font-semibold ml-1">test@eta.com</b> /{" "}
+            <b className="text-[#111827] font-semibold">password123</b>
+          </span>
+          <span className="text-[#1D4ED8] font-semibold">자동 입력</span>
+        </button>
+      </div>
+
+      <div className="pt-5 border-t border-[#F1F3F5] flex items-start gap-2 text-[12px] text-[#6B7280] leading-[1.5]">
+        <span className="ms text-[#059669] shrink-0" style={{ fontSize: 17 }}>
+          verified_user
+        </span>
+        <span>원본 GPS 경로는 저장하지 않고 평균 이동 속도 보정에만 활용합니다.</span>
       </div>
     </div>
   );
